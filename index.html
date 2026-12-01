@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>Para ti</title>
+<style>
+  :root{
+    --negro:#050006; --rojo:#ff1744; --rosa:#ff3d9a; --purpura:#8a2be2; --purpura-osc:#2a0845;
+    --papel:rgba(14,4,22,.72); --texto:#fbeaf3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;color:var(--texto);font-family:Georgia,"Times New Roman",serif;overflow:hidden}
+  body{-webkit-tap-highlight-color:transparent}
+
+  /* ---------- ETAPA 1: pantalla negra ---------- */
+  #intro{
+    position:fixed;inset:0;z-index:30;background:#000;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:32px;text-align:center;gap:40px;
+    transition:opacity 1.6s ease, visibility 1.6s;
+  }
+  #intro.fuera{opacity:0;visibility:hidden}
+  #intro p{
+    font-size:clamp(1.15rem,4.6vw,1.7rem);line-height:1.6;max-width:30ch;
+    opacity:0;animation:aparecer 3s ease .8s forwards;letter-spacing:.02em;
+  }
+  #btn-continuar{
+    opacity:0;pointer-events:none;
+    font:600 .95rem/1 system-ui,sans-serif;letter-spacing:.25em;text-transform:uppercase;
+    color:#e9c9da;background:transparent;border:1px solid rgba(255,255,255,.25);
+    padding:16px 34px;border-radius:2px;cursor:pointer;
+    animation:aparecer 2.5s ease 4.2s forwards;transition:border-color .3s, color .3s, box-shadow .3s;
+  }
+  #btn-continuar.listo{pointer-events:auto}
+  #btn-continuar:hover,#btn-continuar:focus-visible{
+    color:#fff;border-color:var(--rosa);box-shadow:0 0 18px rgba(255,61,154,.45);outline:none
+  }
+  @keyframes aparecer{to{opacity:1}}
+
+  /* ---------- ETAPA 2: la carta ---------- */
+  #escena{
+    position:fixed;inset:0;z-index:10;overflow:hidden;
+    background:linear-gradient(135deg,#050006 0%,var(--purpura-osc) 35%,#5b0a3a 65%,#050006 100%);
+    background-size:300% 300%;animation:fluir 16s ease-in-out infinite;
+    opacity:0;transition:opacity 2s ease .4s;
+  }
+  #escena.visible{opacity:1}
+  @keyframes fluir{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  #escena::before{ /* viñeta */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.75) 100%);z-index:2;
+  }
+  #fx{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+
+  #scroll{
+    position:absolute;inset:0;z-index:3;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:max(28px,env(safe-area-inset-top)) 18px 80px;display:flex;justify-content:center;
+  }
+  #carta{
+    width:min(620px,100%);margin:auto 0;padding:34px 26px 38px;
+    background:var(--papel);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border:1px solid rgba(255,61,154,.35);border-radius:6px;
+    box-shadow:0 0 0 1px rgba(255,23,68,.15),0 0 38px rgba(255,23,68,.25),0 0 90px rgba(138,43,226,.28);
+    transform:translateY(40px) scale(.96);opacity:0;
+    transition:transform 1.6s cubic-bezier(.2,.8,.2,1) 1.2s, opacity 1.6s ease 1.2s;
+  }
+  #escena.visible #carta{transform:none;opacity:1}
+
+  #titulo{
+    font-family:Impact,"Arial Black",system-ui,sans-serif;font-weight:400;
+    font-size:clamp(1.9rem,8vw,3rem);line-height:1.05;text-transform:uppercase;letter-spacing:.04em;
+    text-align:center;margin-bottom:26px;
+    background:linear-gradient(90deg,var(--rojo),var(--rosa),var(--purpura));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 12px rgba(255,61,154,.55));
+  }
+  #cuerpo p{
+    font-size:clamp(1.02rem,3.9vw,1.2rem);line-height:1.75;margin-bottom:1.15em;color:var(--texto);
+    min-height:1.2em;
+  }
+  #cuerpo p.firma{
+    text-align:right;font-style:italic;color:var(--rosa);margin-top:1.6em;
+    text-shadow:0 0 10px rgba(255,61,154,.5)
+  }
+  .cursor::after{content:"▌";color:var(--rosa);margin-left:2px;animation:parpadeo .7s steps(1) infinite}
+  @keyframes parpadeo{50%{opacity:0}}
+
+  #musica{
+    position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:40;
+    width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+    background:rgba(0,0,0,.55);color:#fff;font-size:1.1rem;cursor:pointer;
+    display:none;align-items:center;justify-content:center;
+  }
+  #musica.on{display:flex}
+  #omitir{
+    position:fixed;left:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:40;
+    font:.7rem/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.45);background:none;border:none;cursor:pointer;padding:12px 6px;display:none;
+  }
+  #omitir.on{display:block}
+  #error{display:none;color:#ffb3c9;font-family:system-ui,sans-serif;font-size:.95rem;line-height:1.5}
+
+  @media (prefers-reduced-motion:reduce){
+    #escena{animation:none}#carta{transition-duration:.01s}
+  }
+</style>
+</head>
+<body>
+
+<!-- Etapa 1 -->
+<section id="intro" aria-live="polite">
+  <p id="aviso">Antes de continuar, cierra los ojos si confías en mí, no presiones el siguiente botón hasta que yo te diga.</p>
+  <button id="btn-continuar" type="button">Continuar</button>
+</section>
+
+<!-- Etapa 2 -->
+<main id="escena" aria-hidden="true">
+  <canvas id="fx"></canvas>
+  <div id="scroll">
+    <article id="carta">
+      <h1 id="titulo"></h1>
+      <div id="cuerpo"></div>
+      <div id="error"></div>
+    </article>
+  </div>
+</main>
+
+<button id="omitir" type="button">Mostrar todo</button>
+<button id="musica" type="button" aria-label="Silenciar o activar música">♪</button>
+<audio id="audio" src="musica.mp3" preload="auto"></audio>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){return document.getElementById(id)};
+  var intro=$("intro"), btn=$("btn-continuar"), escena=$("escena"),
+      titulo=$("titulo"), cuerpo=$("cuerpo"), errorEl=$("error"),
+      audio=$("audio"), btnMusica=$("musica"), btnOmitir=$("omitir"), scrollEl=$("scroll");
+  var reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var VELOCIDAD_MS = 28;     // ms por letra (más alto = más lento)
+  var PAUSA_PARRAFO_MS = 700;
+
+  // El botón se habilita solo cuando termina su animación de aparición
+  setTimeout(function(){btn.classList.add("listo")}, 6700);
+
+  /* ---------- Carga de la carta desde carta.txt ---------- */
+  var lineas = null, cargaOk = false;
+  fetch("carta.txt",{cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function(t){ lineas = parsear(t); cargaOk = true; })
+    .catch(function(){ cargaOk = false; });
+
+  function parsear(texto){
+    var bloques = texto.replace(/\r\n?/g,"\n").trim().split(/\n\s*\n/);
+    var tit = "", ps = [];
+    bloques.forEach(function(b,i){
+      b = b.trim(); if(!b) return;
+      if(i===0 && /^#\s*/.test(b)){ tit = b.replace(/^#\s*/,"").replace(/\n/g," "); return; }
+      var firma = /^--\s*/.test(b);
+      ps.push({texto:b.replace(/^--\s*/,"").replace(/\n/g," "), firma:firma});
+    });
+    return {titulo:tit, parrafos:ps};
+  }
+
+  /* ---------- Botón Continuar ---------- */
+  var abierta = false;
+  btn.addEventListener("click", function(){
+    if(abierta) return; abierta = true;
+    intro.classList.add("fuera");
+    escena.classList.add("visible");
+    escena.setAttribute("aria-hidden","false");
+    iniciarMusica();
+    iniciarFX();
+    // La carta aparece tras la transición
+    setTimeout(mostrarCarta, reducir ? 100 : 2600);
+  });
+
+  /* ---------- Música: solo después del clic ---------- */
+  var INICIO_MUSICA = 111;   // segundos donde arranca la canción (1:51 = 60 + 51)
+  audio.addEventListener("ended", function(){   // al terminar, vuelve a repetir desde ese punto
+    audio.currentTime = INICIO_MUSICA; audio.play();
+  });
+  function iniciarMusica(){
+    audio.volume = 0;
+    if(audio.readyState >= 1){ audio.currentTime = INICIO_MUSICA; }
+    else{ audio.addEventListener("loadedmetadata", function(){ audio.currentTime = INICIO_MUSICA; }, {once:true}); }
+    var p = audio.play();
+    if(p && p.then){
+      p.then(function(){
+        btnMusica.classList.add("on"); btnMusica.textContent = "♪";
+        var v = 0, id = setInterval(function(){          // fade-in suave
+          v = Math.min(.85, v + .03); audio.volume = v;
+          if(v >= .85) clearInterval(id);
+        }, 120);
+      }).catch(function(){ /* sin archivo o bloqueado: la carta sigue sin música */ });
+    }
+  }
+  btnMusica.addEventListener("click", function(){
+    if(audio.paused){ audio.play(); btnMusica.textContent="♪"; btnMusica.style.opacity=1; }
+    else{ audio.pause(); btnMusica.textContent="×"; btnMusica.style.opacity=.6; }
+  });
+
+  /* ---------- Escritura de la carta ---------- */
+  var cancelar = false;
+  function mostrarCarta(){
+    if(!cargaOk){
+      errorEl.style.display="block";
+      errorEl.textContent = "No se pudo cargar la carta. Si la estás abriendo desde el archivo local, usa un servidor (ver LEEME.md).";
+      return;
+    }
+    titulo.textContent = lineas.titulo;
+    btnOmitir.classList.add("on");
+    escribir(0);
+  }
+  btnOmitir.addEventListener("click", function(){
+    cancelar = true; btnOmitir.classList.remove("on");
+    cuerpo.textContent = "";
+    lineas.parrafos.forEach(function(p){ cuerpo.appendChild(crearP(p)).textContent = p.texto; });
+    scrollEl.scrollTop = scrollEl.scrollHeight;
+  });
+  function crearP(p){ var el=document.createElement("p"); if(p.firma) el.className="firma"; return el; }
+
+  function escribir(i){
+    if(cancelar) return;
+    if(i >= lineas.parrafos.length){ btnOmitir.classList.remove("on"); return; }
+    var p = lineas.parrafos[i], el = crearP(p);
+    cuerpo.appendChild(el);
+    if(reducir){ el.textContent = p.texto; return escribir(i+1); }
+    el.classList.add("cursor");
+    var n = 0;
+    (function paso(){
+      if(cancelar) return;
+      n++; el.textContent = p.texto.slice(0,n);
+      scrollEl.scrollTop = scrollEl.scrollHeight;
+      if(n < p.texto.length){
+        var c = p.texto.charAt(n-1);
+        setTimeout(paso, /[.,;!?]/.test(c) ? VELOCIDAD_MS*6 : VELOCIDAD_MS);
+      }else{
+        el.classList.remove("cursor");
+        setTimeout(function(){ escribir(i+1) }, PAUSA_PARRAFO_MS);
+      }
+    })();
+  }
+
+  /* ---------- Efectos visuales: destellos y rombos flotantes ---------- */
+  function iniciarFX(){
+    if(reducir) return;
+    var cv=$("fx"), ctx=cv.getContext("2d"), W, H, dpr=Math.min(window.devicePixelRatio||1,2);
+    var colores=["#ff1744","#ff3d9a","#b44bff","#8a2be2","#ff5c8a"];
+    var parts=[], N = window.innerWidth < 600 ? 38 : 70;
+    function ajustar(){
+      W=cv.width=innerWidth*dpr; H=cv.height=innerHeight*dpr;
+    }
+    ajustar(); addEventListener("resize",ajustar);
+    function nueva(inicio){
+      return {
+        x:Math.random()*W, y: inicio ? Math.random()*H : H+20*dpr,
+        r:(2+Math.random()*5)*dpr, v:(.2+Math.random()*.7)*dpr,
+        d:(Math.random()-.5)*.4*dpr, c:colores[(Math.random()*colores.length)|0],
+        a:.25+Math.random()*.6, t:Math.random()*6.28, forma:Math.random()<.55?"rombo":"punto"
+      };
+    }
+    for(var i=0;i<N;i++) parts.push(nueva(true));
+    (function loop(){
+      ctx.clearRect(0,0,W,H);
+      for(var i=0;i<parts.length;i++){
+        var p=parts[i]; p.y-=p.v; p.x+=p.d+Math.sin(p.t+=0.01)*.3*dpr;
+        if(p.y < -20*dpr) parts[i]=nueva(false);
+        ctx.globalAlpha=p.a*(.6+.4*Math.sin(p.t*3)); ctx.fillStyle=p.c;
+        ctx.shadowColor=p.c; ctx.shadowBlur=12*dpr;
+        ctx.beginPath();
+        if(p.forma==="rombo"){
+          ctx.moveTo(p.x,p.y-p.r*1.6); ctx.lineTo(p.x+p.r,p.y);
+          ctx.lineTo(p.x,p.y+p.r*1.6); ctx.lineTo(p.x-p.r,p.y);
+        }else{ ctx.arc(p.x,p.y,p.r*.6,0,6.283); }
+        ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    })();
+  }
+})();
+</script>
+</body>
+</html>
